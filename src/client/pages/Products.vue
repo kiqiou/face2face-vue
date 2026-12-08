@@ -105,10 +105,6 @@
 
   const hasProducts = computed(() => products.value.length > 0);
 
-  const goToProduct = (id: number) => {
-    router.push(`/products/${id}`);
-  };
-
   const sortedSkinTypes = computed(() =>
     [...skinTypes.value].sort((a, b) =>
       a.name.localeCompare(b.name, 'ru')
@@ -169,13 +165,39 @@
     router.replace({ query });
   };
 
-  onMounted(() => {
-    fetchProducts();
-    loadPromo({ onSale: true, pageSize: 10 });
-    loadManufacturers();
-    loadPurposes();
-    loadCollections();
-    loadSkinTypes();
+  const SCROLL_KEY = 'catalog_scroll_y';
+
+  const goToProduct = (id: number) => {
+    sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
+    router.push(`/products/${id}`);
+  };
+
+  const restoreScroll = async () => {
+    const saved = sessionStorage.getItem(SCROLL_KEY);
+    if (!saved) return;
+
+    sessionStorage.removeItem(SCROLL_KEY);
+    await nextTick();
+
+    const targetY = Number(saved);
+    window.scrollTo({ top: targetY, behavior: 'auto' });
+
+    // подстраховка, если картинки/шрифты или дочерние блоки слегка сдвинули высоту после первого кадра
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: targetY, behavior: 'auto' });
+    });
+  };
+
+  onMounted(async () => {
+    await Promise.all([
+      fetchProducts(), // убедитесь, что useProducts().load возвращает Promise
+      loadPromo({ onSale: true, pageSize: 10 }),
+      loadManufacturers(),
+      loadPurposes(),
+      loadCollections(),
+      loadSkinTypes(),
+    ]);
+    await restoreScroll();
   });
 </script>
 
