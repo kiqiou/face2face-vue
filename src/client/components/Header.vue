@@ -1,8 +1,8 @@
 <template>
-  <header class="mb-10 w-full px-4 sm:px-6 lg:px-8">
+  <header class="mb-0 w-full px-4 sm:px-6 md:mb-10 lg:px-8">
     <!-- Мобильная шапка -->
     <div class="flex items-center justify-between md:hidden">
-      <RouterLink
+            <RouterLink
         to="/"
         class="relative flex h-20 w-47.5 shrink-0 items-center"
       >
