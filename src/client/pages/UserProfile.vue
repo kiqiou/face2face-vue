@@ -20,7 +20,7 @@
     loadOrders();
   });
 
-  const user = ref(authService.getUser());
+  const user = ref(authService.currentUser.value);
   const isEditingName = ref(false);
   const nameInput = ref(user.value?.username || '');
 
@@ -49,11 +49,11 @@
       .reduce((sum, o) => sum + orderFinalTotal(o), 0)
   );
 
-  const logout = () => {
-    authService.logout();
-    router.replace('/').catch(() => {
-      window.location.href = '/';
-    });
+  const logout = async () => {
+    await authService.logout();
+    if (router.currentRoute.value.path !== '/') {
+      await router.replace('/');
+    }
   };
 
   const startEditName = () => {

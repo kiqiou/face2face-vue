@@ -15,7 +15,7 @@ import OrderSuccess from '../client/pages/OrderSuccess.vue';
 import OrderDetails from '../admin/pages/OrderDetails.vue';
 import AdminAnalytics from '../admin/pages/AdminAnalytics.vue';
 import Privacy from '../client/pages/Privacy.vue';
-
+import { authService } from '../utils/auth.js'; 
 
 const routes = [
   {

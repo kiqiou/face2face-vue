@@ -1,6 +1,6 @@
 import { ref } from 'vue';
-import { authFetch } from '../../../utils/authFetch.js';
 import { API_BASE } from '../orderBaseApi.js';
+import { api } from '../../../utils/apiHelpers.js';
 
 interface DailyStat {
   date: string;
@@ -62,22 +62,10 @@ export function useAnalytics() {
         params.set('completed_only', String(filters.completedOnly));
       }
       const query = params.toString() ? `?${params.toString()}` : '';
-      
-      // 1. Получаем сырой Response от твоего authFetch
-      const response = await authFetch(API_BASE + 'analytics/' + query);
 
-      // 2. Проверяем, успешный ли статус (200-299), так как authFetch не кидает ошибку на 4xx/5xx
-      if (!response.ok) {
-        // Пробуем достать текст ошибки из бэкенда, если он там есть
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message ?? `Ошибка сервера: ${response.status}`);
-      }
-
-      // 3. Парсим JSON и приводим к нужному интерфейсу AnalyticsData
-      data.value = await response.json() as AnalyticsData;
-      
+      data.value = (await api.get(API_BASE + 'analytics/' + query)) as AnalyticsData;
     } catch (err: any) {
-      error.value = err.message ?? 'Не удалось загрузить аналитику';
+      error.value = err.message || 'Не удалось загрузить аналитику';
     } finally {
       loading.value = false;
     }

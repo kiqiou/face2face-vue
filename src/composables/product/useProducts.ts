@@ -1,10 +1,8 @@
 import { ref } from 'vue';
-import { authPostForm, authPatchForm, authDelete, authFetchJson } from '../../utils/apiAuthHelpers.js';
 import { Product } from '../../models/product.js';
-import { apiGet } from '../../utils/apiGet.js';
 import { API_BASE } from './productBaseApi.js';
 import { mapProduct } from '../../utils/mapProduct.js';
-import { authFetch } from '../../utils/authFetch.js';
+import { api } from '../../utils/apiHelpers.js';
 
 interface ProductFilters {
   manufacturer?: number | number[];
@@ -134,10 +132,7 @@ export function useProducts() {
       if (filters.pageSize) params.set('page_size', String(filters.pageSize));
 
       const query = `?${params.toString()}`;
-      const data = withAuth
-        ? await authFetchJson(API_BASE + 'get_products/' + query)
-        : await apiGet(API_BASE + 'get_products/' + query);
-
+      const data = await api.get(API_BASE + 'get_products/' + query);
       products.value = data.results.map(mapProduct);
       totalCount.value = data.count;
     } catch (err: any) {
@@ -150,7 +145,7 @@ export function useProducts() {
   const add = async (input: ProductInput) => {
     error.value = null;
     try {
-      const data = await authPostForm(API_BASE + 'add_product/', buildFormData(input));
+      const data = await api.postForm(API_BASE + 'add_product/', buildFormData(input));
       const product = mapProduct(data);
       products.value.push(product);
       return product;
@@ -163,7 +158,7 @@ export function useProducts() {
   const update = async (productId: number, input: Partial<ProductInput>) => {
     error.value = null;
     try {
-      const data = await authPatchForm(API_BASE + `update_product/${productId}/`, buildFormData(input));
+      const data = await api.patchForm(API_BASE + `update_product/${productId}/`, buildFormData(input));
       const updated = mapProduct(data);
       const index = products.value.findIndex((p: Product) => p.id === productId);
       if (index !== -1) products.value[index] = updated;
@@ -177,7 +172,7 @@ export function useProducts() {
   const remove = async (productId: number) => {
     error.value = null;
     try {
-      await authDelete(API_BASE + `delete_product/${productId}/`);
+      await api.delete(API_BASE + `delete_product/${productId}/`);
       products.value = products.value.filter((p: Product) => p.id !== productId);
     } catch (err: any) {
       error.value = err.message;

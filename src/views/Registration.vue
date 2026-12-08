@@ -4,6 +4,7 @@
   import GradientButton from '../components/ui/GradientButton.vue';
   import { authService } from '../utils/auth.js';
   import { BASE_API } from '../composables/baseApi.js';
+import { api, ApiError } from '../utils/apiHelpers.js';
 
   const router = useRouter();
   const API_BASE = BASE_API + 'api/users/';
@@ -12,31 +13,35 @@
 
   const isLoading = ref(false);
   const isWaiting = ref(false);
+  const telegramLink = ref('');
   const consentGiven = ref(false);
   let pollTimer: ReturnType<typeof setInterval> | null = null;
   let expireTimer: ReturnType<typeof setTimeout> | null = null;
   let authToken = '';
+  let polling = false;
+  let finished = false;
 
-  const saveToken = (t: string) =>
-    localStorage.setItem(TOKEN_KEY, JSON.stringify({ t, ts: Date.now() }));
+  const saveToken = (t: string, link: string) =>
+    localStorage.setItem(TOKEN_KEY, JSON.stringify({ t, link, ts: Date.now() }));
 
   const loadToken = () => {
     try {
       const raw = localStorage.getItem(TOKEN_KEY);
-      if (!raw) return '';
-      const { t, ts } = JSON.parse(raw);
+      if (!raw) return null;
+      const { t, link, ts } = JSON.parse(raw);
       if (Date.now() - ts > TOKEN_TTL) {
         localStorage.removeItem(TOKEN_KEY);
-        return '';
+        return null;
       }
-      return t as string;
+      return { t: t as string, link: (link || '') as string, ts: ts as number };
     } catch {
-      return '';
+      return null;
     }
   };
 
   const clearToken = () => {
     authToken = '';
+    telegramLink.value = '';
     localStorage.removeItem(TOKEN_KEY);
   };
 
@@ -47,13 +52,14 @@
     expireTimer = null;
   };
 
-  const startPolling = () => {
+  const startPolling = (ttlLeft = TOKEN_TTL) => {
     stopPolling();
+    finished = false;
     pollTimer = setInterval(pollStatus, 2000);
     expireTimer = setTimeout(() => {
       cancelLogin();
       alert('Время ожидания истекло, попробуйте ещё раз');
-    }, TOKEN_TTL);
+    }, ttlLeft);
     pollStatus();
   };
 
@@ -61,66 +67,63 @@
     if (!consentGiven.value) return;
     isLoading.value = true;
     try {
-      const res = await fetch(API_BASE + 'generate-auth/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ consent: consentGiven.value }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        alert(data.error || 'Не удалось начать авторизацию');
-        return;
-      }
+      const data = await api.post(API_BASE + 'generate-auth/', { consent: consentGiven.value });
 
       authToken = data.auth_token;
-      saveToken(authToken);          // <-- сохраняем ДО ухода со страницы
+      telegramLink.value = data.telegram_link;
+      saveToken(authToken, data.telegram_link);
       isWaiting.value = true;
       startPolling();
 
       const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-      if (isMobile) {
-        window.location.href = data.telegram_link;
-      } else {
-        window.open(data.telegram_link, '_blank', 'width=600,height=700');
-      }
+      if (!isMobile) window.open(data.telegram_link, '_blank', 'width=600,height=700');
+    } catch (e) {
+      alert(e instanceof ApiError ? e.message : 'Не удалось начать авторизацию');
     } finally {
       isLoading.value = false;
     }
   };
 
   const cancelLogin = () => {
+    finished = true;
     stopPolling();
     clearToken();
+    telegramLink.value = '';
     isWaiting.value = false;
   };
 
+
   const pollStatus = async () => {
-    if (!authToken) {
-      stopPolling();
-      return;
-    }
+    if (!authToken || polling || finished) return;   // не больше одного запроса за раз
+    polling = true;
+    const token = authToken;
     try {
-      const res = await fetch(API_BASE + `auth-status/${authToken}/`);
+      const res = await fetch(API_BASE + `auth-status/${token}/`);
       const data = await res.json();
+      if (finished || token !== authToken) return;   // ответ устарел
 
       if (data.status === 'confirmed') {
+        finished = true;
         stopPolling();
         clearToken();
-        authService.setTokens(data.access, data.refresh, data.user);
+        authService.setUser(data.user);
         router.push('/user-profile');
       } else if (data.status === 'error') {
+        finished = true;
         stopPolling();
         clearToken();
         isWaiting.value = false;
         alert(data.error);
-      }  else if (data.status === 'expired') {
+      } else if (data.status === 'expired') {
         cancelLogin();
         alert('Время ожидания истекло, попробуйте ещё раз');
-      } 
-    } catch (e) {
-      // сеть могла моргнуть при переключении приложений — просто попробуем в следующий тик
+      }
+    } catch {
+      // сеть моргнула — попробуем на следующем тике
+    } finally {
+      polling = false;
     }
-  }
+  };
 
   const onVisible = () => {
     if (document.visibilityState === 'visible' && authToken) pollStatus();
@@ -128,13 +131,14 @@
 
   onMounted(() => {
     document.addEventListener('visibilitychange', onVisible);
-    window.addEventListener('pageshow', onVisible); // возврат из bfcache
+    window.addEventListener('pageshow', onVisible);
 
     const saved = loadToken();
-    if (saved) {            
-      authToken = saved;
+    if (saved) {
+      authToken = saved.t;
+      telegramLink.value = saved.link;
       isWaiting.value = true;
-      startPolling();
+      startPolling(TOKEN_TTL - (Date.now() - saved.ts));   // оставшееся время, а не заново 5 минут
     }
   });
 
@@ -163,7 +167,7 @@
 
     <!-- Карточка авторизации -->
     <div
-      class="w-full max-w-xl rounded-[2rem] border border-line bg-white/70 p-6 shadow-[0_20px_50px_-30px_rgba(201,139,94,0.55)] sm:p-9"
+      class="w-full max-w-xl rounded-4xl border border-line bg-white/70 p-6 shadow-[0_20px_50px_-30px_rgba(201,139,94,0.55)] sm:p-9"
     >
       <!-- Иконка -->
       <div class="mb-6 flex justify-center">
@@ -247,6 +251,16 @@
             «Поделиться номером телефона», а затем вернитесь на эту страницу.
           </p>
         </div>
+
+        <a
+          v-if="telegramLink"
+          :href="telegramLink"
+          target="_blank"
+          rel="noopener"
+          class="w-full rounded-full bg-caramel px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-caramel-dark"
+        >
+          Открыть Telegram →
+        </a>
 
         <button
           type="button"

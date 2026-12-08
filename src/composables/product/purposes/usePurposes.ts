@@ -1,8 +1,7 @@
 import { ref } from 'vue';
 import { ProductPurpose } from '../../../models/productPurpose.js';
 import { API_BASE } from '../productBaseApi.js';
-import { authDelete, authPatchJson, authPostJson } from '../../../utils/apiAuthHelpers.js';
-import { apiGet } from '../../../utils/apiGet.js';
+import { api } from '../../../utils/apiHelpers.js';
 
 export function usePurposes() {
   const purposes = ref<ProductPurpose[]>([]);
@@ -14,7 +13,7 @@ export function usePurposes() {
     error.value = null;
 
     try {
-      const data = await apiGet(API_BASE + 'get_purposes/');
+      const data = await api.get(API_BASE + 'get_purposes/');
       purposes.value = data.map((item: any) => new ProductPurpose(item.id, item.name));
     } catch (err: any) {
       error.value = err.message;
@@ -26,7 +25,7 @@ export function usePurposes() {
   const add = async (name: string) => {
     error.value = null;
     try {
-      const data = await authPostJson(API_BASE + 'add_purpose/', { name });
+      const data = await api.post(API_BASE + 'add_purpose/', { name });
       const purpose = new ProductPurpose(data.id, data.name);
       purposes.value.push(purpose);
       return purpose;
@@ -39,7 +38,7 @@ export function usePurposes() {
 const update = async (id: number, name: string ) => {
     error.value = null;
     try {
-      const data = await authPatchJson(API_BASE + `update_purpose/${id}/`, { name });
+      const data = await api.patch(API_BASE + `update_purpose/${id}/`, { name });
       const updated = new ProductPurpose(data.id, data.name);
       const index = purposes.value.findIndex((p: ProductPurpose) => p.id === id);
       if (index !== -1) purposes.value[index] = updated;
@@ -53,7 +52,7 @@ const update = async (id: number, name: string ) => {
   const remove = async (id: number) => {
     error.value = null;
     try {
-      await authDelete(API_BASE + `delete_purpose/${id}/`);
+      await api.delete(API_BASE + `delete_purpose/${id}/`);
       purposes.value = purposes.value.filter((p: ProductPurpose) => p.id !== id);
     } catch (err: any) {
       error.value = err.message;

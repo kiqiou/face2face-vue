@@ -35,7 +35,7 @@
       @click="goToCart"
       v-show="showCartButton"
       class="fixed bottom-24 right-8 z-50 rounded-full bg-caramel p-3 text-white shadow-[0_10px_25px_-10px_rgba(176,111,67,0.8)] transition-colors hover:bg-caramel-dark"
-      aria-label="Корзина"
+      :aria-label="cartStore.totalCount > 0 ? `Корзина, товаров: ${cartStore.totalCount}` : 'Корзина'"
     >
       <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path
@@ -45,6 +45,13 @@
           d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"
         ></path>
       </svg>
+
+      <span
+        v-if="cartStore.totalCount > 0"
+        class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-[11px] font-semibold leading-none text-white ring-2 ring-white"
+      >
+        {{ cartStore.totalCount > 99 ? '99+' : cartStore.totalCount }}
+      </span>
     </button>
   </div>
 </template>

@@ -1,4 +1,4 @@
-import { authFetchJson } from '../../utils/apiAuthHelpers.js';
+import { api } from '../../utils/apiHelpers.js';
 import { QUIZ_API_BASE } from '../quiz/quizApiBase.js';
 import {
   CONCERN_NAMES, ConcernKey, saveSkinProfile, setSkinProfile,
@@ -9,7 +9,7 @@ type Named = { id: number; name: string };
 
 export async function syncSkinProfile(skinTypes: Named[], purposes: Named[]) {
   try {
-    const data = await authFetchJson(QUIZ_API_BASE + 'my_skin_type/');
+    const data = await api.get(QUIZ_API_BASE + 'my_skin_type/');
     if (data.skin_type) {
       const key = (Object.keys(TYPE_NAMES) as TypeKey[]).find((k) => TYPE_NAMES[k] === data.skin_type.name);
       const concerns = (data.concerns as number[])

@@ -2,7 +2,7 @@ import { ref } from 'vue';
 import { Order, OrderStatus } from '../../models/order.js';
 import { mapOrder } from '../../utils/mapOrder.js';
 import { API_BASE } from './orderBaseApi.js';
-import { authFetchJson, authPatchJson, authDelete } from '../../utils/apiAuthHelpers.js';
+import { api } from '../../utils/apiHelpers.js';
 
 export function useAdminOrders() {
   const orders = ref<Order[]>([]);
@@ -18,7 +18,7 @@ export function useAdminOrders() {
         ? `${API_BASE}get_orders/?status=${statusFilter}`
         : `${API_BASE}get_orders/`;
 
-      const data = await authFetchJson(url);
+      const data = await api.get(url);
       orders.value = data.map(mapOrder);
     } catch (err: any) {
       error.value = err.message;
@@ -30,7 +30,7 @@ export function useAdminOrders() {
   const loadOne = async (orderId: number) => {
     error.value = null;
     try {
-      const data = await authFetchJson(API_BASE + `get_order_by_id/${orderId}/`);
+      const data = await api.get(API_BASE + `get_order_by_id/${orderId}/`);
       return mapOrder(data);
     } catch (err: any) {
       error.value = err.message;
@@ -41,7 +41,7 @@ export function useAdminOrders() {
   const updateStatus = async (orderId: number, status: OrderStatus) => {
     error.value = null;
     try {
-      const data = await authPatchJson(API_BASE + `update_order_status/${orderId}/`, { status });
+      const data = await api.patch(API_BASE + `update_order_status/${orderId}/`, { status });
       const updated = mapOrder(data);
       const index = orders.value.findIndex((o: Order) => o.id === orderId);
       if (index !== -1) orders.value[index] = updated;
@@ -55,7 +55,7 @@ export function useAdminOrders() {
   const removeOrder = async (orderId: number) => {
     error.value = null;
     try {
-      await authDelete(API_BASE + `delete_order/${orderId}/`);
+      await api.delete(API_BASE + `delete_order/${orderId}/`);
       orders.value = orders.value.filter((o: Order) => o.id !== orderId);
     } catch (err: any) {
       error.value = err.message;

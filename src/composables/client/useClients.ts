@@ -4,7 +4,7 @@ import { authService } from '../../utils/auth.js';
 import { Client } from '../../models/client.js';
 import { CLIENT_API_BASE } from './clientBaseApi.js';
 import { mapClient } from '../../utils/mapClient.js';
-import { authFetch } from '../../utils/authFetch.js';
+import { api } from '../../utils/apiHelpers.js';
 
 export function useClients() {
   const clients = ref<Client[]>([]);
@@ -16,8 +16,7 @@ const loadClients = async (search = '') => {
   loading.value = true;
   error.value = null;
   try {
-    const res = await authFetch(CLIENT_API_BASE + `clients/?search=${encodeURIComponent(search)}`, {
-    });
+    const res = await api.get(CLIENT_API_BASE + `clients/?search=${encodeURIComponent(search)}`);
 
     if (!res.ok) {
       const text = await res.text();
@@ -35,7 +34,7 @@ const loadClients = async (search = '') => {
 };
 
   const setDiscount = async (userId: number, value: number | null) => {
-    const res = await authFetch(CLIENT_API_BASE + `clients/${userId}/discount/`, {
+    const res = await api.patch(CLIENT_API_BASE + `clients/${userId}/discount/`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ manual_discount_percent: value }),

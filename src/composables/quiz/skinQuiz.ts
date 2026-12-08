@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 import { QUIZ_API_BASE } from './quizApiBase.js';
-import { authFetch } from '../../utils/authFetch.js';
+import { api } from '../../utils/apiHelpers.js';
 
 export type TypeKey = 'oily' | 'dry' | 'combo' | 'normal' | 'sensitive';
 export type ConcernKey = 'redness' | 'acne' | 'dehydration' | 'aging' | 'pigmentation' | 'postacne';
@@ -132,8 +132,7 @@ export async function saveSkinProfile(
   setSkinProfile(key, concerns);
   if (!id) return;
   try {
-    await authFetch(QUIZ_API_BASE + 'my_skin_type/', {
-      method: 'PUT',
+    await api.put(QUIZ_API_BASE + 'my_skin_type/', {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ skin_type: id, concerns: concernIds }),
     });

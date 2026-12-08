@@ -5,8 +5,8 @@ import { useToast } from 'vue-toastification';
 import { authService } from '../utils/auth.js';
 import router from '../router/index.js'; 
 import { mapProduct } from '../utils/mapProduct.js';
-import { apiGet } from '../utils/apiGet.js';
 import { API_BASE } from '../composables/product/productBaseApi.js';
+import { api } from '../utils/apiHelpers.js';
 
 interface CartItem {
   product: Product;
@@ -15,7 +15,7 @@ interface CartItem {
 
 const toast = useToast();
 const isAuthenticated = authService.isAuthenticated();
-const storageKey = () => `cart:${authService.getUser()?.id ?? 'guest'}`;
+const storageKey = () => `cart:${authService.currentUser.value?.id ?? 'guest'}`;
 
 const loadItems = (): CartItem[] => {
   try {
@@ -54,7 +54,7 @@ export const useProductsCartStore = defineStore('productsCart', () => {
     const results = await Promise.all(
       items.value.map(async (item) => {
         try {
-          const data = await apiGet(`${API_BASE}get_product/${item.product.id}/`);
+          const data = await api.get(`${API_BASE}get_product/${item.product.id}/`);
           return { id: item.product.id, fresh: mapProduct(data) };
         } catch {
           return { id: item.product.id, fresh: null }; 

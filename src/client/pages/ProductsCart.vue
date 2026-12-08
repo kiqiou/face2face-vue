@@ -17,7 +17,7 @@
   const { submitting, error, success, submit } = useCreateOrder();
   const { myDiscount, promoResult, isChecking, loadMyDiscount, checkPromoCode } = usePromo();
 
-  const user = authService.currentUser;
+  const user = authService.currentUser.value;
   const toast = useToast();
 
   onMounted(() => {
@@ -28,8 +28,8 @@
 
   // Имя и телефон берутся из аккаунта и при оформлении не редактируются
   const form = reactive({
-    name: user?.value.username ?? '',
-    phone: user?.value.phone ?? '',
+    name: user?.username ?? '',
+    phone: user?.phone ?? '',
     paymentMethod: 'cash' as 'cash' | 'card',
     approvementMethod: 'call' as 'call' | 'message',
     comment: '',
@@ -91,7 +91,7 @@
 
     try {
       const order = await submit({
-        user: user.value,
+        user: user!,
         paymentMethod: form.paymentMethod,
         approvementMethod: form.approvementMethod,
         comment: form.comment.trim(),
@@ -131,7 +131,7 @@
       <div class="mb-6 flex items-center gap-3">
         <h2 class="font-display text-xl font-medium text-ink sm:text-2xl">Продукты в корзине</h2>
         <span class="rounded-full bg-peach px-3 py-0.5 text-xs font-medium text-ink">
-          {{ cart.items.length }}
+          {{ cart.totalCount }}
         </span>
       </div>
 

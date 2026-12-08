@@ -1,8 +1,7 @@
 import { ref } from 'vue';
 import { Collection } from '../../../models/collection.js';
 import { API_BASE } from '../productBaseApi.js';
-import { apiGet } from '../../../utils/apiGet.js';
-import { authDelete, authPatchJson, authPostJson } from '../../../utils/apiAuthHelpers.js';
+import { api } from '../../../utils/apiHelpers.js';
 
 export function useCollections() {
   const collections = ref<Collection[]>([]);
@@ -14,7 +13,7 @@ export function useCollections() {
     error.value = null;
 
     try {
-      const data = await apiGet(API_BASE + 'get_collections/');
+      const data = await api.get(API_BASE + 'get_collections/');
       collections.value = data.map((item: any) => new Collection(item.id, item.name, item.is_active));
     } catch (err: any) {
       error.value = err.message;
@@ -26,7 +25,7 @@ export function useCollections() {
   const add = async (name: string) => {
     error.value = null;
     try {
-      const data = await authPostJson(API_BASE + 'add_collection/', { name });
+      const data = await api.post(API_BASE + 'add_collection/', { name });
       const collection = new Collection(data.id, data.name, data.is_active);
       collections.value.push(collection);
       return collection;
@@ -39,7 +38,7 @@ export function useCollections() {
 const update = async (id: number, name: string, isActive: boolean) => {
     error.value = null;
     try {
-      const data = await authPatchJson(API_BASE + `update_collection/${id}/`, { name, is_active: isActive });
+      const data = await api.patch(API_BASE + `update_collection/${id}/`, { name, is_active: isActive });
       const updated = new Collection(data.id, data.name, data.is_active);
       const index = collections.value.findIndex((c: Collection) => c.id === id);
       if (index !== -1) collections.value[index] = updated;
@@ -53,7 +52,7 @@ const update = async (id: number, name: string, isActive: boolean) => {
   const remove = async (id: number) => {
     error.value = null;
     try {
-      await authDelete(API_BASE + `delete_collection/${id}/`);
+      await api.delete(API_BASE + `delete_collection/${id}/`);
       collections.value = collections.value.filter((c: Collection) => c.id !== id);
     } catch (err: any) {
       error.value = err.message;

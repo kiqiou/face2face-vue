@@ -1,6 +1,7 @@
 import { ref } from 'vue';
 import { authService } from '../../utils/auth.js';
 import { BASE_API } from '../baseApi.js';
+import { api } from '../../utils/apiHelpers.js';
 
 export function useUpdateUserName() {
   const loading = ref(false);
@@ -11,13 +12,11 @@ export function useUpdateUserName() {
     error.value = null;
 
     try {
-      const token = authService.getAccessToken(); // поправьте под реальный метод authService
 
-      const response = await fetch(`${BASE_API}api/users/update-name/`, {
+      const response = await api.post(`${BASE_API}api/users/update-name/`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ username: newName }),
       });
@@ -28,8 +27,6 @@ export function useUpdateUserName() {
         error.value = data.error || 'Не удалось изменить имя';
         return null;
       }
-
-      authService.updateUser(data.user); // поправьте под реальный метод, если он так называется
       return data.user;
     } catch (e) {
       error.value = 'Ошибка сети';
