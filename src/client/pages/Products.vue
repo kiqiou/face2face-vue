@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import { onMounted, ref, computed } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
   import { useProducts } from '../../composables/product/useProducts.js';
   import { useManufacturers } from '../../composables/product/manufacturer/useManufacturers.js';
@@ -12,6 +11,7 @@
   import PromoCarousel from '../components/PromoCarousel.vue';
   import AppPagination from '../components/AppPagination.vue';
   import PersonalPicks from '../components/PersonalPicks.vue';
+  import { onMounted, ref, computed, nextTick } from 'vue';
 
   const route = useRoute();
   const router = useRouter();
@@ -76,12 +76,14 @@
 
   const catalogEl = ref<HTMLElement | null>(null);
 
-  const goToPage = (p: number) => {
+  const goToPage = async (p: number) => {
     if (p < 1 || p > totalPages.value || p === page.value) return;
     page.value = p;
-    fetchProducts();
+    await fetchProducts();
+    await nextTick(); // ждём, пока новые карточки отрисуются
     catalogEl.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+
 
   const totalPages = computed(() => Math.max(1, Math.ceil(totalCount.value / PAGE_SIZE)));
 
@@ -101,9 +103,7 @@
     productsCartStore.addProduct(product);
   };
 
-  const hasProducts = computed(
-    () => !loading.value && products.value.length > 0
-  );
+  const hasProducts = computed(() => products.value.length > 0);
 
   const goToProduct = (id: number) => {
     router.push(`/products/${id}`);
@@ -397,9 +397,11 @@
               </div>
             </div>
 
-            <p v-if="loading" class="py-20 text-center text-sm text-ink-muted">
-              Загрузка...
-            </p>
+            <div
+              v-if="hasProducts && !error"
+              class="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4 sm:gap-y-6 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-8 transition-opacity"
+              :class="{ 'pointer-events-none opacity-50': loading }"
+            ></div>
             <p v-if="error" class="py-20 text-center text-sm text-clay">
               {{ error }}
             </p>
