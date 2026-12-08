@@ -3,12 +3,18 @@ import { onMounted, ref, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useProduct } from '../../composables/product/useProduct.js';
 import { useProductsCartStore } from '../../stores/productsCart.js';
+import { useSeoMeta } from '@unhead/vue';
 
 const props = defineProps<{
   id: number;
   backRoute: string;
 }>();
 
+useSeoMeta({
+  title: () => product.value ? `${product.value.name} — купить в Минске | FACE2FACE` : 'FACE2FACE',
+  description: () => product.value?.description?.slice(0, 160),
+  ogTitle: () => product.value?.name,
+});
 
 const route = useRoute();
 const router = useRouter();

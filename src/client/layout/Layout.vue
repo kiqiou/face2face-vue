@@ -9,8 +9,10 @@
         class="mx-auto flex w-full max-w-6xl flex-col items-center justify-center rounded-4xl border border-line bg-cream p-4 shadow-[0_30px_80px_-40px_rgba(201,139,94,0.55)] animate-fade-in-up sm:p-6 md:p-8 lg:p-12 my-8"
       >
         <router-view v-slot="{ Component, route }">
-          <Transition name="fade-in-up" mode="out-in" :key="route.name">
-            <component :is="Component" />
+          <Transition name="fade-in-up" mode="out-in">
+            <div :key="route.path" class="w-full min-w-0">
+              <component :is="Component" />
+            </div>
           </Transition>
         </router-view>
       </div>

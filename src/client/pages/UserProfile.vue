@@ -1,7 +1,5 @@
 <script setup lang="ts">
   import { computed, onMounted, ref } from 'vue';
-  import GradientButton from '../../components/ui/GradientButton.vue';
-  import router from '../../router/index.js';
   import { authService } from '../../utils/auth.js';
   import { ORDER_STATUS_LABELS, OrderStatus } from '../../models/order.js';
   import { useGetUserOrders } from '../../composables/order/useGetUserOrder.js';
@@ -15,6 +13,8 @@
   const { orders, loading: ordersLoading, loadAll: loadOrders } = useGetUserOrders();
   const productsCartStore = useProductsCartStore();
   const toast = useToast();
+  import { useRouter } from 'vue-router';
+  const router = useRouter();
     
   onMounted(() => {
     loadOrders();

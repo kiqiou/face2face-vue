@@ -22,12 +22,12 @@ const routes = [
     path: '/',
     component: Layout,
     children: [
-      { path: '', component: Home },
-      { path: '/registration', component: Registration },
-      { path: '/user-profile', component: UserProfile },
-      { path: '/user-products-cart', component: ProductsCart },
-      { path: '/orders/:id/success', component: OrderSuccess},
-      { path: '/products', name: 'Products', component: Products },
+      { path: '', component: Home, meta: { title: 'Главная' }, },
+      { path: '/registration', component: Registration, meta: { title: 'Регистрация' }, },
+      { path: '/user-profile', component: UserProfile, meta: { title: 'Личный кабинет' }, },
+      { path: '/user-products-cart', component: ProductsCart, meta: { title: 'Корзина' }, },
+      { path: '/orders/:id/success', component: OrderSuccess, meta: { title: 'Успешный заказ' },},
+      { path: '/products', name: 'Products', component: Products, meta: { title: 'Каталог товаров' }, },
       { 
         path: '/products/:id', 
         name: 'ProductDetail', 
@@ -38,16 +38,19 @@ const routes = [
         path: '/privacy-policy',
         name: 'PrivacyPolicy',
         component: Privacy,
+        meta: { title: 'Политика обработки персональных данных' },
       },
       {
         path: '/return-policy',
         name: 'ReturnPolicy',
         component: () => import('../client/pages/ReturnPolicy.vue'),
+        meta: { title: 'Политика возврата' },
       },
       {
         path: '/offer',
         name: 'Offer',
         component: () => import('../client/pages/Offer.vue'),
+        meta: { title: 'Оферта' },
       }
     ],
   },
@@ -62,12 +65,14 @@ const routes = [
     path: '/admin/products/:id', 
     name: 'AdminProductDetail', 
     component: ProductDetail,
-    props: route => ({ id: Number(route.params.id), backRoute: '/admin-products' }) // Укажите ваш роут админки
+    meta: { title: 'Товар' },
+    props: route => ({ id: Number(route.params.id), backRoute: '/admin-products' }) 
   },
   {
     path: '/admin/orders/:id',
     name: 'OrderDetails',
     component: OrderDetails,
+    meta: { title: 'Заказ' }
   }
 ];
 
@@ -87,6 +92,7 @@ export const router = createRouter({
 let isFirstLoad = true;
 
 router.afterEach((to, from) => {
+  document.title = to.meta.title ? `${to.meta.title} | FACE2FACE` : 'FACE2FACE';
   if (isFirstLoad) {
     isFirstLoad = false;
     return;

@@ -6,9 +6,10 @@ import { createPinia } from 'pinia';
 import Toast from 'vue-toastification';
 import 'vue-toastification/dist/index.css';
 import { authService } from './utils/auth.js';
+import { createHead } from '@unhead/vue/client';
 
 async function bootstrap() {
   await authService.init();   // узнаём, залогинена ли сессия, до гвардов роутера
-  createApp(App).use(router).use(createPinia()).use(Toast).mount('#app');
+  createApp(App).use(router).use(createHead()).use(createPinia()).use(Toast).mount('#app');
 }
 bootstrap();

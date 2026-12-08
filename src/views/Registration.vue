@@ -1,10 +1,9 @@
 <script setup lang="ts">
   import { ref, onBeforeUnmount, onMounted } from 'vue';
   import { useRouter } from 'vue-router';
-  import GradientButton from '../components/ui/GradientButton.vue';
   import { authService } from '../utils/auth.js';
   import { BASE_API } from '../composables/baseApi.js';
-import { api, ApiError } from '../utils/apiHelpers.js';
+  import { api, ApiError } from '../utils/apiHelpers.js';
 
   const router = useRouter();
   const API_BASE = BASE_API + 'api/users/';
