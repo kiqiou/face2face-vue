@@ -26,12 +26,13 @@ const routes = [
       { path: '/registration', component: Registration, meta: { title: 'Регистрация' }, },
       { path: '/user-profile', component: UserProfile, meta: { title: 'Личный кабинет' }, },
       { path: '/user-products-cart', component: ProductsCart, meta: { title: 'Корзина' }, },
-      { path: '/orders/:id/success', component: OrderSuccess, meta: { title: 'Успешный заказ' },},
+      { path: '/orders/:id/success', component: OrderSuccess, meta: { title: (route) => `Заказ №${route.params.id} оформлен` },},
       { path: '/products', name: 'Products', component: Products, meta: { title: 'Каталог товаров' }, },
       { 
         path: '/products/:id', 
         name: 'ProductDetail', 
         component: ProductDetail,
+        meta: { title: 'Товар' },
         props: route => ({ id: Number(route.params.id), backRoute: '/products' }) 
       },
       {
@@ -54,7 +55,7 @@ const routes = [
       }
     ],
   },
-  { path: '/admin-orders', component: AdminOrders },
+  { path: '/admin-orders', component: AdminOrders, meta: { title: (route) => `Заказ №${route.params.id}` },},
   { path: '/admin-manufacturers', component: ManufacturersAdmin },
   { path: '/admin-products', component: ProductsAdmin },
   { path: '/admin-categories', component: AdminTaxonomy },
@@ -92,7 +93,8 @@ export const router = createRouter({
 let isFirstLoad = true;
 
 router.afterEach((to, from) => {
-  document.title = to.meta.title ? `${to.meta.title} | FACE2FACE` : 'FACE2FACE';
+  const title = typeof to.meta.title === 'function' ? to.meta.title(to) : to.meta.title;
+  document.title = title ? `${title} | FACE2FACE` : 'FACE2FACE';
   if (isFirstLoad) {
     isFirstLoad = false;
     return;

@@ -10,13 +10,6 @@ const props = defineProps<{
   backRoute: string;
 }>();
 
-useSeoMeta({
-  title: () => product.value ? `${product.value.name} — купить в Минске | FACE2FACE` : 'FACE2FACE',
-  description: () => product.value?.description?.slice(0, 160),
-  ogTitle: () => product.value?.name,
-});
-
-const route = useRoute();
 const router = useRouter();
 
 const { product, loading, error, load } = useProduct();
@@ -129,6 +122,13 @@ watch(() => props.id, (newId) => {
 watch(product, () => {
   activeIndex.value = 0;
 });
+
+useSeoMeta({
+  title: () => product.value ? `${product.value.name} — купить в Минске | FACE2FACE` : 'FACE2FACE',
+  description: () => product.value?.description?.slice(0, 160),
+  ogTitle: () => product.value?.name,
+});
+
 </script>
 
 <template>
